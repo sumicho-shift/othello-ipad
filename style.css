@@ -117,6 +117,189 @@ button {
   text-align: center;
 }
 
+.helper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.helper-turn {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.helper-player,
+.helper-result {
+  margin: 8px auto 14px;
+}
+
+.helper-result {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.helper-speech {
+  max-width: 14em;
+  margin: 0;
+  border: 3px solid #232819;
+  border-radius: 8px;
+  background: #fffdf4;
+  padding: 8px 10px;
+  color: #202416;
+  font-size: clamp(15px, 1.75vw, 22px);
+  font-weight: 900;
+  line-height: 1.12;
+  box-shadow: 0 4px 0 rgba(35, 40, 25, 0.16);
+}
+
+.helper-turn .helper-speech {
+  max-width: 8em;
+  padding: 6px 8px;
+  font-size: clamp(13px, 1.55vw, 19px);
+}
+
+.result-kururin-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.kururin {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(48px, 5.8vw, 68px);
+  height: clamp(48px, 5.8vw, 68px);
+  border: 4px solid #232819;
+  border-radius: 50%;
+  background: var(--black);
+  box-shadow: inset -8px -8px 10px rgba(0, 0, 0, 0.22), inset 6px 6px 10px rgba(255, 255, 255, 0.22), 0 5px 0 rgba(35, 40, 25, 0.18);
+}
+
+.helper-player .kururin,
+.helper-result .kururin {
+  width: clamp(58px, 7vw, 86px);
+  height: clamp(58px, 7vw, 86px);
+}
+
+.kururin.white {
+  background: var(--white);
+}
+
+.kururin.black .kururin-eye,
+.kururin.black .kururin-mouth {
+  border-color: #fffdf4;
+}
+
+.kururin.white .kururin-eye,
+.kururin.white .kururin-mouth {
+  border-color: #202416;
+}
+
+.kururin-eye {
+  position: absolute;
+  top: 30%;
+  width: 13%;
+  height: 13%;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kururin.black {
+  color: #fffdf4;
+}
+
+.kururin.white {
+  color: #202416;
+}
+
+.kururin-eye.left {
+  left: 30%;
+}
+
+.kururin-eye.right {
+  right: 30%;
+}
+
+.kururin-cheek {
+  position: absolute;
+  top: 52%;
+  width: 15%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgba(255, 148, 102, 0.62);
+}
+
+.kururin-cheek.left {
+  left: 19%;
+}
+
+.kururin-cheek.right {
+  right: 19%;
+}
+
+.kururin-mouth {
+  position: absolute;
+  left: 35%;
+  top: 48%;
+  width: 30%;
+  height: 20%;
+  border: 0 solid currentColor;
+  border-bottom-width: 4px;
+  border-radius: 0 0 999px 999px;
+}
+
+.kururin.puzzled .kururin-mouth {
+  top: 60%;
+  height: 0;
+  border-bottom-width: 4px;
+  border-radius: 999px;
+  transform: rotate(-8deg);
+}
+
+.kururin.puzzled .kururin-eye.left {
+  transform: translateY(2px);
+}
+
+.kururin.celebrate::before,
+.kururin.celebrate::after {
+  content: "";
+  position: absolute;
+  top: 13%;
+  width: 22%;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.kururin.celebrate::before {
+  left: -11%;
+  transform: rotate(-34deg);
+}
+
+.kururin.celebrate::after {
+  right: -11%;
+  transform: rotate(34deg);
+}
+
+.kururin-bounce {
+  animation: kururinBounce 360ms ease-out;
+}
+
+@keyframes kururinBounce {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-8px) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
 .score-row {
   display: grid;
   gap: 10px;
@@ -495,6 +678,10 @@ button {
     min-height: 106px;
   }
 
+  .helper-turn {
+    margin-bottom: 6px;
+  }
+
   .score-row {
     gap: 8px;
   }
@@ -538,6 +725,10 @@ button {
     min-height: 50px;
   }
 
+  .helper-speech {
+    font-size: clamp(13px, 1.6vw, 18px);
+  }
+
   .player-box {
     width: min(700px, 86vw);
     padding: 18px;
@@ -546,5 +737,11 @@ button {
   .player-button,
   .start-button {
     min-height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kururin-bounce {
+    animation: none;
   }
 }

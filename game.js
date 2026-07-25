@@ -18,6 +18,11 @@
       white: "しろ",
       start: "ゲームをはじめる",
       family: "かぞくで オセロ",
+      speechStart: "いっしょに あそぼう！",
+      speechTurnBlack: "くろの ばんだよ！",
+      speechTurnWhite: "しろの ばんだよ！",
+      speechWin: (player) => `${player}の かち！ やったね！`,
+      speechDraw: "ひきわけ！ いいしょうぶ！",
       chooseBlack: "くろは だれ？",
       chooseWhite: "しろは だれ？",
       turn: (player) => `${player}のばん`,
@@ -39,6 +44,11 @@
       white: "白",
       start: "ゲームをはじめる",
       family: "家族でオセロ",
+      speechStart: "一緒に遊ぼう！",
+      speechTurnBlack: "黒の番だよ！",
+      speechTurnWhite: "白の番だよ！",
+      speechWin: (player) => `${player}の勝ち！ やったね！`,
+      speechDraw: "引き分け！ いい勝負！",
       chooseBlack: "黒はだれ？",
       chooseWhite: "白はだれ？",
       turn: (player) => `${player}の番`,
@@ -61,6 +71,8 @@
   const turnCard = document.getElementById("turnCard");
   const turnStone = document.getElementById("turnStone");
   const turnText = document.getElementById("turnText");
+  const turnKururin = document.getElementById("turnKururin");
+  const turnSpeech = document.getElementById("turnSpeech");
   const blackLabel = document.getElementById("blackLabel");
   const whiteLabel = document.getElementById("whiteLabel");
   const blackScore = document.getElementById("blackScore");
@@ -73,11 +85,16 @@
   const restartButton = document.getElementById("restartButton");
   const playerScreen = document.getElementById("playerScreen");
   const familyLabel = document.getElementById("familyLabel");
+  const playerKururin = document.getElementById("playerKururin");
+  const playerSpeech = document.getElementById("playerSpeech");
   const playerPrompt = document.getElementById("playerPrompt");
   const playerGrid = document.getElementById("playerGrid");
   const startButton = document.getElementById("startButton");
   const dialog = document.getElementById("gameOverDialog");
   const resultTitle = document.getElementById("resultTitle");
+  const resultKururin = document.getElementById("resultKururin");
+  const resultKururinPair = document.getElementById("resultKururinPair");
+  const resultSpeech = document.getElementById("resultSpeech");
   const resultText = document.getElementById("resultText");
   const dialogRestartButton = document.getElementById("dialogRestartButton");
 
@@ -188,6 +205,47 @@
     return `${stoneName(player)} ${selectedName}`;
   }
 
+  function colorClass(player) {
+    return player === BLACK ? "black" : "white";
+  }
+
+  function setKururin(element, player, mood, shouldBounce) {
+    element.classList.remove("black", "white", "happy", "puzzled", "celebrate", "kururin-bounce");
+    element.classList.add(colorClass(player), mood);
+
+    if (shouldBounce) {
+      void element.offsetWidth;
+      element.classList.add("kururin-bounce");
+    }
+  }
+
+  function getResultInfo(counts) {
+    if (counts.black > counts.white) {
+      return {
+        isDraw: false,
+        player: BLACK,
+        name: selectedPlayers.black || text().black,
+        winner: text().win(selectedPlayers.black || text().black),
+      };
+    }
+
+    if (counts.white > counts.black) {
+      return {
+        isDraw: false,
+        player: WHITE,
+        name: selectedPlayers.white || text().white,
+        winner: text().win(selectedPlayers.white || text().white),
+      };
+    }
+
+    return {
+      isDraw: true,
+      player: BLACK,
+      name: "",
+      winner: text().draw,
+    };
+  }
+
   function saveHistory() {
     history.push({
       board: copyBoard(board),
@@ -292,14 +350,17 @@
   }
 
   function showResult(counts) {
-    const winner = counts.black > counts.white
-      ? text().win(selectedPlayers.black || text().black)
-      : counts.white > counts.black
-        ? text().win(selectedPlayers.white || text().white)
-        : text().draw;
+    const result = getResultInfo(counts);
 
     resultTitle.textContent = text().end;
-    resultText.textContent = text().result(winner, counts.black, counts.white);
+    resultText.textContent = text().result(result.winner, counts.black, counts.white);
+    resultSpeech.textContent = result.isDraw ? text().speechDraw : text().speechWin(result.name);
+    setKururin(resultKururin, result.player, "celebrate", true);
+    resultKururinPair.classList.toggle("hidden", !result.isDraw);
+    if (result.isDraw) {
+      setKururin(resultKururin, BLACK, "celebrate", true);
+      setKururin(resultKururinPair, WHITE, "celebrate", true);
+    }
     dialog.classList.remove("hidden");
   }
 
@@ -350,6 +411,8 @@
     playerGrid.classList.toggle("hidden", !isChoosing);
     startButton.classList.toggle("hidden", selectionStep !== "start");
     familyLabel.textContent = text().family;
+    playerSpeech.textContent = text().speechStart;
+    setKururin(playerKururin, selectionStep === "white" ? WHITE : BLACK, "happy", false);
     startButton.textContent = text().start;
 
     if (selectionStep === "start") {
@@ -417,6 +480,9 @@
       turnCard.classList.add("turn-pulse");
       activeScore.classList.add("turn-pulse");
     }
+
+    turnSpeech.textContent = currentPlayer === BLACK ? text().speechTurnBlack : text().speechTurnWhite;
+    setKururin(turnKururin, currentPlayer, passNoticePlayer !== null ? "puzzled" : "happy", turnChanged && selectionStep === "playing");
 
     renderedPlayer = currentPlayer;
 

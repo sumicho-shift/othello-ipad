@@ -1,4 +1,4 @@
-const CACHE_NAME = "othello-ipad-v20260725-2";
+const CACHE_NAME = "othello-ipad-v20260725-3";
 const APP_ASSETS = [
   "./",
   "./index.html",

@@ -19,6 +19,16 @@
       <section class="status-panel" aria-live="polite">
         <div class="turn-card" id="turnCard">
           <span class="stone-label" id="turnStone">くろ</span>
+          <div class="helper helper-turn" id="turnHelper" aria-label="くるりん">
+            <div class="kururin black happy" id="turnKururin" aria-hidden="true">
+              <span class="kururin-eye left"></span>
+              <span class="kururin-eye right"></span>
+              <span class="kururin-cheek left"></span>
+              <span class="kururin-cheek right"></span>
+              <span class="kururin-mouth"></span>
+            </div>
+            <p class="helper-speech" id="turnSpeech">くろの ばんだよ！</p>
+          </div>
           <span class="turn-text" id="turnText">くろのばん</span>
         </div>
         <div class="score-row">
@@ -50,6 +60,16 @@
     <div class="player-screen" id="playerScreen" aria-live="polite">
       <div class="player-box">
         <p class="family-label" id="familyLabel">かぞくで オセロ</p>
+        <div class="helper helper-player" id="playerHelper" aria-label="くるりん">
+          <div class="kururin black happy" id="playerKururin" aria-hidden="true">
+            <span class="kururin-eye left"></span>
+            <span class="kururin-eye right"></span>
+            <span class="kururin-cheek left"></span>
+            <span class="kururin-cheek right"></span>
+            <span class="kururin-mouth"></span>
+          </div>
+          <p class="helper-speech" id="playerSpeech">いっしょに あそぼう！</p>
+        </div>
         <h1 id="playerPrompt">ゲームをはじめる</h1>
         <div class="player-grid hidden" id="playerGrid"></div>
         <button class="start-button" id="startButton" type="button">ゲームをはじめる</button>
@@ -59,6 +79,25 @@
     <div class="dialog hidden" id="gameOverDialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
       <div class="dialog-box">
         <h1 id="resultTitle">おしまい</h1>
+        <div class="helper helper-result" id="resultHelper" aria-label="くるりん">
+          <div class="result-kururin-row">
+            <div class="kururin black celebrate" id="resultKururin" aria-hidden="true">
+              <span class="kururin-eye left"></span>
+              <span class="kururin-eye right"></span>
+              <span class="kururin-cheek left"></span>
+              <span class="kururin-cheek right"></span>
+              <span class="kururin-mouth"></span>
+            </div>
+            <div class="kururin white celebrate hidden" id="resultKururinPair" aria-hidden="true">
+              <span class="kururin-eye left"></span>
+              <span class="kururin-eye right"></span>
+              <span class="kururin-cheek left"></span>
+              <span class="kururin-cheek right"></span>
+              <span class="kururin-mouth"></span>
+            </div>
+          </div>
+          <p class="helper-speech" id="resultSpeech">やったね！</p>
+        </div>
         <p id="resultText"></p>
         <button class="small-button restart" id="dialogRestartButton" type="button">もういっかい</button>
       </div>
