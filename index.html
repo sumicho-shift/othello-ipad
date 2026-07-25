@@ -40,12 +40,21 @@
       </section>
 
       <section class="control-panel">
-        <p class="message" id="message">みどりのまるにおいてね</p>
+        <p class="message" id="message">ゲームをはじめよう</p>
         <button class="small-button" id="languageButton" type="button">漢字</button>
         <button class="small-button" id="undoButton" type="button">1て もどす</button>
         <button class="small-button restart" id="restartButton" type="button">さいしょから</button>
       </section>
     </main>
+
+    <div class="player-screen" id="playerScreen" aria-live="polite">
+      <div class="player-box">
+        <p class="family-label" id="familyLabel">かぞくで オセロ</p>
+        <h1 id="playerPrompt">ゲームをはじめる</h1>
+        <div class="player-grid hidden" id="playerGrid"></div>
+        <button class="start-button" id="startButton" type="button">ゲームをはじめる</button>
+      </div>
+    </div>
 
     <div class="dialog hidden" id="gameOverDialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
       <div class="dialog-box">

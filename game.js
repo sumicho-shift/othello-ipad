@@ -10,22 +10,26 @@
     [0, -1],           [0, 1],
     [1, -1],  [1, 0],  [1, 1],
   ];
+  const PLAYERS = ["パパ", "ママ", "えそら", "しーちゃん", "こうくん", "なぎくん"];
 
   const TEXT = {
     kana: {
       black: "くろ",
       white: "しろ",
-      turn: (player) => `いまは ${player}！`,
-      ready: "みどりのまるにおいてね",
+      start: "ゲームをはじめる",
+      family: "かぞくで オセロ",
+      chooseBlack: "くろは だれ？",
+      chooseWhite: "しろは だれ？",
+      turn: (player) => `${player}のばん`,
+      ready: "おけるところをえらんでね",
       pass: (player) => `${player}はおけないのでパス`,
       end: "おしまい",
       undo: "1て もどす",
       restart: "さいしょから",
       again: "もういっかい",
       toggle: "漢字",
-      blackWin: "くろのかち",
-      whiteWin: "しろのかち",
-      draw: "ひきわけ",
+      win: (player) => `${player}の かち！`,
+      draw: "ひきわけ！",
       result: (winner, black, white) => `${winner}　くろ ${black} - しろ ${white}`,
       cell: (row, col) => `${row + 1}ぎょう${col + 1}れつ`,
       move: (row, col) => `${row + 1}ぎょう${col + 1}れつにおく`,
@@ -33,17 +37,20 @@
     kanji: {
       black: "黒",
       white: "白",
-      turn: (player) => `今は${player}！`,
-      ready: "緑の丸に置いてね",
+      start: "ゲームをはじめる",
+      family: "家族でオセロ",
+      chooseBlack: "黒はだれ？",
+      chooseWhite: "白はだれ？",
+      turn: (player) => `${player}の番`,
+      ready: "置けるところを選んでね",
       pass: (player) => `${player}は置けないのでパス`,
       end: "ゲーム終了",
       undo: "1手戻す",
       restart: "最初から",
       again: "もう一回",
       toggle: "ひらがな",
-      blackWin: "黒の勝ち",
-      whiteWin: "白の勝ち",
-      draw: "引き分け",
+      win: (player) => `${player}の勝ち！`,
+      draw: "引き分け！",
       result: (winner, black, white) => `${winner}　黒 ${black} - 白 ${white}`,
       cell: (row, col) => `${row + 1}行${col + 1}列`,
       move: (row, col) => `${row + 1}行${col + 1}列に置く`,
@@ -64,6 +71,11 @@
   const languageButton = document.getElementById("languageButton");
   const undoButton = document.getElementById("undoButton");
   const restartButton = document.getElementById("restartButton");
+  const playerScreen = document.getElementById("playerScreen");
+  const familyLabel = document.getElementById("familyLabel");
+  const playerPrompt = document.getElementById("playerPrompt");
+  const playerGrid = document.getElementById("playerGrid");
+  const startButton = document.getElementById("startButton");
   const dialog = document.getElementById("gameOverDialog");
   const resultTitle = document.getElementById("resultTitle");
   const resultText = document.getElementById("resultText");
@@ -78,6 +90,8 @@
   let passNoticePlayer = null;
   let textMode = "kana";
   let renderedPlayer = currentPlayer;
+  let selectionStep = "start";
+  let selectedPlayers = { black: "", white: "" };
 
   function createInitialBoard() {
     const next = Array.from({ length: SIZE }, () => Array(SIZE).fill(EMPTY));
@@ -160,8 +174,18 @@
     return TEXT[textMode];
   }
 
-  function playerName(player) {
+  function stoneName(player) {
     return player === BLACK ? text().black : text().white;
+  }
+
+  function playerName(player) {
+    const selectedName = player === BLACK ? selectedPlayers.black : selectedPlayers.white;
+    return selectedName || stoneName(player);
+  }
+
+  function scoreLabel(player) {
+    const selectedName = playerName(player);
+    return `${stoneName(player)} ${selectedName}`;
   }
 
   function saveHistory() {
@@ -173,8 +197,20 @@
     });
   }
 
+  function resetBoardOnly() {
+    board = createInitialBoard();
+    currentPlayer = BLACK;
+    history = [];
+    gameOver = false;
+    placedCell = "";
+    flippedCells = new Set();
+    passNoticePlayer = null;
+    renderedPlayer = currentPlayer;
+    hideResult();
+  }
+
   function placeDisc(row, col) {
-    if (gameOver) return;
+    if (gameOver || selectionStep !== "playing") return;
 
     const flips = getFlipsForMove(board, currentPlayer, row, col);
     if (flips.length === 0) return;
@@ -212,7 +248,7 @@
 
   function undoMove() {
     const previous = history.pop();
-    if (!previous) return;
+    if (!previous || selectionStep !== "playing") return;
 
     board = copyBoard(previous.board);
     currentPlayer = previous.currentPlayer;
@@ -225,14 +261,28 @@
   }
 
   function restartGame() {
-    board = createInitialBoard();
-    currentPlayer = BLACK;
-    history = [];
-    gameOver = false;
-    placedCell = "";
-    flippedCells = new Set();
-    passNoticePlayer = null;
-    hideResult();
+    selectedPlayers = { black: "", white: "" };
+    selectionStep = "start";
+    resetBoardOnly();
+    render();
+  }
+
+  function beginPlayerSelection() {
+    selectedPlayers = { black: "", white: "" };
+    selectionStep = "black";
+    resetBoardOnly();
+    render();
+  }
+
+  function choosePlayer(name) {
+    if (selectionStep === "black") {
+      selectedPlayers.black = name;
+      selectionStep = "white";
+    } else if (selectionStep === "white" && name !== selectedPlayers.black) {
+      selectedPlayers.white = name;
+      selectionStep = "playing";
+      resetBoardOnly();
+    }
     render();
   }
 
@@ -243,9 +293,9 @@
 
   function showResult(counts) {
     const winner = counts.black > counts.white
-      ? text().blackWin
+      ? text().win(selectedPlayers.black || text().black)
       : counts.white > counts.black
-        ? text().whiteWin
+        ? text().win(selectedPlayers.white || text().white)
         : text().draw;
 
     resultTitle.textContent = text().end;
@@ -268,9 +318,9 @@
         cell.type = "button";
         cell.className = "cell";
         cell.setAttribute("aria-label", text().cell(row, col));
-        cell.disabled = gameOver || !legalMap.has(key);
+        cell.disabled = gameOver || selectionStep !== "playing" || !legalMap.has(key);
 
-        if (legalMap.has(key)) {
+        if (legalMap.has(key) && selectionStep === "playing") {
           cell.classList.add("legal");
           cell.setAttribute("aria-label", text().move(row, col));
           cell.addEventListener("click", () => placeDisc(row, col));
@@ -294,43 +344,72 @@
     }
   }
 
+  function renderPlayerScreen() {
+    const isChoosing = selectionStep === "black" || selectionStep === "white";
+    playerScreen.classList.toggle("hidden", selectionStep === "playing");
+    playerGrid.classList.toggle("hidden", !isChoosing);
+    startButton.classList.toggle("hidden", selectionStep !== "start");
+    familyLabel.textContent = text().family;
+    startButton.textContent = text().start;
+
+    if (selectionStep === "start") {
+      playerPrompt.textContent = text().start;
+    } else {
+      playerPrompt.textContent = selectionStep === "black" ? text().chooseBlack : text().chooseWhite;
+    }
+
+    playerGrid.innerHTML = "";
+    for (const name of PLAYERS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "player-button";
+      button.textContent = name;
+      button.disabled = selectionStep === "white" && name === selectedPlayers.black;
+      button.addEventListener("click", () => choosePlayer(name));
+      playerGrid.appendChild(button);
+    }
+  }
+
   function render() {
-    const legalMoves = gameOver ? [] : getLegalMoves(board, currentPlayer);
+    const legalMoves = gameOver || selectionStep !== "playing" ? [] : getLegalMoves(board, currentPlayer);
     const counts = countDiscs(board);
     const turnChanged = renderedPlayer !== currentPlayer;
 
     renderBoard(legalMoves);
+    renderPlayerScreen();
 
     turnCard.classList.toggle("white-turn", currentPlayer === WHITE);
     turnCard.classList.toggle("black-turn", currentPlayer === BLACK);
     boardElement.classList.toggle("black-turn", currentPlayer === BLACK);
     boardElement.classList.toggle("white-turn", currentPlayer === WHITE);
-    blackScore.classList.toggle("active-player", !gameOver && currentPlayer === BLACK);
-    blackScore.classList.toggle("waiting-player", !gameOver && currentPlayer !== BLACK);
-    whiteScore.classList.toggle("active-player", !gameOver && currentPlayer === WHITE);
-    whiteScore.classList.toggle("waiting-player", !gameOver && currentPlayer !== WHITE);
-    turnStone.textContent = playerName(currentPlayer);
+    blackScore.classList.toggle("active-player", !gameOver && selectionStep === "playing" && currentPlayer === BLACK);
+    blackScore.classList.toggle("waiting-player", !gameOver && selectionStep === "playing" && currentPlayer !== BLACK);
+    whiteScore.classList.toggle("active-player", !gameOver && selectionStep === "playing" && currentPlayer === WHITE);
+    whiteScore.classList.toggle("waiting-player", !gameOver && selectionStep === "playing" && currentPlayer !== WHITE);
+    turnStone.textContent = stoneName(currentPlayer);
     turnText.textContent = gameOver ? text().end : text().turn(playerName(currentPlayer));
-    blackLabel.textContent = text().black;
-    whiteLabel.textContent = text().white;
+    blackLabel.textContent = scoreLabel(BLACK);
+    whiteLabel.textContent = scoreLabel(WHITE);
     blackCount.textContent = String(counts.black);
     whiteCount.textContent = String(counts.white);
     languageButton.textContent = text().toggle;
     undoButton.textContent = text().undo;
     restartButton.textContent = text().restart;
     dialogRestartButton.textContent = text().again;
-    undoButton.disabled = history.length === 0;
+    undoButton.disabled = history.length === 0 || selectionStep !== "playing";
 
-    if (gameOver) {
+    if (selectionStep !== "playing") {
+      message.textContent = text().start;
+    } else if (gameOver) {
       message.textContent = text().end;
       showResult(counts);
     } else if (passNoticePlayer !== null) {
-      message.textContent = text().pass(passNoticePlayer === BLACK ? text().black : text().white);
+      message.textContent = text().pass(playerName(passNoticePlayer));
     } else {
       message.textContent = text().ready;
     }
 
-    if (turnChanged && !gameOver) {
+    if (turnChanged && !gameOver && selectionStep === "playing") {
       const activeScore = currentPlayer === BLACK ? blackScore : whiteScore;
       turnCard.classList.remove("turn-pulse");
       activeScore.classList.remove("turn-pulse");
@@ -347,6 +426,7 @@
     }, 380);
   }
 
+  startButton.addEventListener("click", beginPlayerSelection);
   languageButton.addEventListener("click", toggleLanguage);
   undoButton.addEventListener("click", undoMove);
   restartButton.addEventListener("click", restartGame);
